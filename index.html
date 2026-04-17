@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecosistema Microsoft Copilot</title>
+<style>
+  :root {
+    --blue: #0078D4;
+    --blue-dark: #004e8c;
+    --blue-light: #deecf9;
+    --accent: #50e6ff;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-500: #6c757d;
+    --gray-800: #1a1a2e;
+    --text: #1a1a2e;
+    --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: var(--white); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--gray-200);
+    z-index: 1000; padding: 0 2rem;
+  }
+  .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .nav-logo { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.1rem; color: var(--blue); text-decoration: none; }
+  .nav-logo svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray-500); font-size: .875rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--blue); }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .75rem; }
+  .section-title { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+  .section-sub { color: var(--gray-500); font-size: 1.05rem; max-width: 640px; margin-bottom: 2.5rem; line-height: 1.7; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    background: linear-gradient(135deg, #001a3a 0%, #003a75 50%, #0060b8 100%);
+    color: white; padding-top: 60px;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .hero-badge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 2rem; padding: .35rem 1rem; font-size: .8rem; margin-bottom: 1.5rem; }
+  .hero-title { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.25rem; }
+  .hero-title span { color: var(--accent); }
+  .hero-desc { color: rgba(255,255,255,.75); font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { padding: .75rem 1.5rem; border-radius: .5rem; font-weight: 600; font-size: .9rem; cursor: pointer; border: none; text-decoration: none; display: inline-block; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: #001a3a; }
+  .btn-primary:hover { background: #38d9f5; transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,.4); }
+  .btn-outline:hover { background: rgba(255,255,255,.1); }
+  .hero-visual { display: flex; justify-content: center; align-items: center; }
+  .hero-orb { width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #50e6ff44, #0078D433, #001a3a00); border: 1px solid rgba(80,230,255,.2); display: flex; align-items: center; justify-content: center; position: relative; animation: pulse 4s ease-in-out infinite; }
+  .hero-orb::before { content: ''; position: absolute; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #50e6ff22, transparent); border: 1px solid rgba(80,230,255,.15); animation: pulse 4s ease-in-out infinite 1s; }
+  .hero-icon { font-size: 5rem; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .hero-stats { display: flex; gap: 2rem; margin-top: 2rem; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: .75rem; color: rgba(255,255,255,.6); margin-top: .2rem; }
+
+  /* QUE ES */
+  #que-es { background: var(--gray-100); }
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+  .pillar-card { background: white; border-radius: 1rem; padding: 1.75rem; border: 1px solid var(--gray-200); transition: all .2s; }
+  .pillar-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,120,212,.1); }
+  .pillar-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .pillar-title { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+  .pillar-desc { font-size: .875rem; color: var(--gray-500); line-height: 1.6; }
+
+  /* PRODUCTOS */
+  #productos { background: white; }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+  .product-card { border: 1px solid var(--gray-200); border-radius: 1rem; padding: 1.5rem; transition: all .2s; cursor: default; }
+  .product-card:hover { border-color: var(--blue); box-shadow: 0 6px 20px rgba(0,120,212,.08); }
+  .product-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .product-icon { width: 40px; height: 40px; border-radius: .5rem; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .product-name { font-weight: 700; font-size: .95rem; }
+  .product-tag { font-size: .7rem; color: var(--gray-500); background: var(--gray-100); padding: .15rem .5rem; border-radius: 1rem; }
+  .product-desc { font-size: .85rem; color: var(--gray-500); line-height: 1.6; }
+
+  /* LICENCIAMIENTO */
+  #licenciamiento { background: var(--gray-100); }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+  .plan-card { background: white; border-radius: 1.25rem; padding: 2rem; border: 2px solid var(--gray-200); position: relative; transition: all .2s; }
+  .plan-card.featured { border-color: var(--blue); }
+  .plan-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,120,212,.12); }
+  .plan-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--blue); color: white; font-size: .7rem; font-weight: 700; padding: .25rem .85rem; border-radius: 1rem; white-space: nowrap; }
+  .plan-name { font-size: 1rem; font-weight: 700; color: var(--gray-500); margin-bottom: .35rem; }
+  .plan-price { font-size: 2rem; font-weight: 800; color: var(--text); margin-bottom: .25rem; }
+  .plan-price span { font-size: .9rem; font-weight: 400; color: var(--gray-500); }
+  .plan-desc { font-size: .825rem; color: var(--gray-500); margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--gray-200); line-height: 1.5; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+  .plan-features li { font-size: .825rem; display: flex; gap: .5rem; align-items: flex-start; line-height: 1.4; }
+  .plan-features li::before { content: '✓'; color: var(--blue); font-weight: 700; flex-shrink: 0; margin-top: .05rem; }
+
+  /* CARACTERÍSTICAS */
+  #caracteristicas { background: white; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+  .feature-item { display: flex; gap: 1rem; padding: 1.25rem; border: 1px solid var(--gray-200); border-radius: .875rem; transition: all .2s; }
+  .feature-item:hover { border-color: var(--blue-light); background: var(--blue-light); }
+  .feature-ico { font-size: 1.5rem; flex-shrink: 0; }
+  .feature-name { font-weight: 700; font-size: .9rem; margin-bottom: .25rem; }
+  .feature-desc { font-size: .825rem; color: var(--gray-500); line-height: 1.5; }
+
+  /* AGENTES */
+  #agentes { background: linear-gradient(160deg, #001a3a 0%, #003a75 100%); color: white; }
+  #agentes .section-label { color: var(--accent); }
+  #agentes .section-title { color: white; }
+  #agentes .section-sub { color: rgba(255,255,255,.7); }
+  .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+  .agent-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 1rem; padding: 1.5rem; transition: all .2s; }
+  .agent-card:hover { background: rgba(255,255,255,.12); border-color: rgba(80,230,255,.4); }
+  .agent-type { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .5rem; }
+  .agent-name { font-size: 1rem; font-weight: 700; color: white; margin-bottom: .6rem; }
+  .agent-desc { font-size: .825rem; color: rgba(255,255,255,.65); line-height: 1.6; }
+  .agent-icon { font-size: 2rem; margin-bottom: .75rem; }
+
+  /* CREDITOS */
+  #creditos { background: var(--gray-100); }
+  .credits-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .credit-concept { margin-bottom: 2rem; }
+  .credit-concept h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .75rem; }
+  .credit-concept p { font-size: .9rem; color: var(--gray-500); line-height: 1.7; }
+  .credit-tiers { display: flex; flex-direction: column; gap: .75rem; }
+  .tier { display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--gray-200); border-radius: .75rem; padding: 1rem 1.25rem; }
+  .tier-label { font-size: .875rem; font-weight: 600; }
+  .tier-sub { font-size: .75rem; color: var(--gray-500); margin-top: .15rem; }
+  .tier-price { text-align: right; }
+  .tier-amount { font-size: 1.1rem; font-weight: 800; color: var(--blue); }
+  .tier-unit { font-size: .7rem; color: var(--gray-500); }
+  .credit-models { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .credit-model { background: white; border: 1px solid var(--gray-200); border-radius: .875rem; padding: 1.25rem; text-align: center; }
+  .credit-model-icon { font-size: 1.75rem; margin-bottom: .5rem; }
+  .credit-model-name { font-size: .85rem; font-weight: 700; margin-bottom: .25rem; }
+  .credit-model-desc { font-size: .75rem; color: var(--gray-500); }
+  .note-box { background: #deecf9; border-left: 3px solid var(--blue); border-radius: .5rem; padding: 1rem 1.25rem; font-size: .825rem; color: var(--blue-dark); line-height: 1.6; margin-top: 1.5rem; }
+
+  /* FAQ */
+  #faq { background: white; }
+  .faq-list { display: flex; flex-direction: column; gap: .75rem; max-width: 800px; }
+  .faq-item { border: 1px solid var(--gray-200); border-radius: .875rem; overflow: hidden; }
+  .faq-q { width: 100%; text-align: left; background: none; border: none; padding: 1.25rem 1.5rem; font-size: .925rem; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--text); }
+  .faq-q:hover { background: var(--gray-100); }
+  .faq-icon { flex-shrink: 0; transition: transform .3s; color: var(--blue); font-size: 1.1rem; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-a { display: none; padding: 0 1.5rem 1.25rem; font-size: .875rem; color: var(--gray-500); line-height: 1.7; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* FOOTER */
+  footer { background: var(--gray-800); color: rgba(255,255,255,.6); text-align: center; padding: 2rem; font-size: .825rem; }
+  footer strong { color: white; }
+
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-visual { display: none; }
+    .hero-title { font-size: 2rem; }
+    .credits-layout { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#hero">
+      <svg viewBox="0 0 28 28" fill="none"><rect width="13" height="13" fill="#f25022"/><rect x="15" width="13" height="13" fill="#7fba00"/><rect y="15" width="13" height="13" fill="#00a4ef"/><rect x="15" y="15" width="13" height="13" fill="#ffb900"/></svg>
+      Copilot Ecosystem
+    </a>
+    <ul class="nav-links">
+      <li><a href="#que-es">¿Qué es?</a></li>
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#licenciamiento">Licencias</a></li>
+      <li><a href="#agentes">Agentes</a></li>
+      <li><a href="#creditos">Créditos</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">🤖 Actualizado Abril 2026</div>
+      <h1 class="hero-title">El ecosistema completo de <span>Microsoft Copilot</span></h1>
+      <p class="hero-desc">Guía integral sobre productos, licencias, agentes y modelo de créditos de la plataforma de IA más adoptada en el mercado empresarial.</p>
+      <div class="hero-btns">
+        <a href="#que-es" class="btn btn-primary">Explorar ecosistema</a>
+        <a href="#licenciamiento" class="btn btn-outline">Ver licencias</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">500M+</div><div class="stat-label">Usuarios de Microsoft 365</div></div>
+        <div class="stat"><div class="stat-num">90%</div><div class="stat-label">Fortune 500 usa Copilot</div></div>
+        <div class="stat"><div class="stat-num">1,400+</div><div class="stat-label">Conectores MCP</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-orb"><div class="hero-icon">🤖</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ ES -->
+<section id="que-es">
+  <div class="container">
+    <div class="section-label">Fundamentos</div>
+    <h2 class="section-title">¿Qué es Microsoft Copilot?</h2>
+    <p class="section-sub">Microsoft Copilot es la capa de inteligencia artificial de Microsoft integrada en toda su suite de productos. Combina grandes modelos de lenguaje (GPT-5, Claude) con los datos y flujos de trabajo de tu organización para potenciar la productividad.</p>
+    <div class="pillars">
+      <div class="pillar-card">
+        <div class="pillar-icon">🧠</div>
+        <div class="pillar-title">Inteligencia contextual</div>
+        <div class="pillar-desc">Accede a tus correos, archivos, reuniones y calendarios a través de Microsoft Graph para respuestas con contexto real de tu organización.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🔒</div>
+        <div class="pillar-title">Seguridad empresarial</div>
+        <div class="pillar-desc">Opera dentro del framework de seguridad, identidad y gobernanza de Microsoft. Datos protegidos con Enterprise Data Protection.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🔗</div>
+        <div class="pillar-title">Extensible</div>
+        <div class="pillar-desc">Se extiende mediante Copilot Studio, conectores MCP, plugins y agentes personalizados para integrarse con cualquier sistema empresarial.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">⚡</div>
+        <div class="pillar-title">Multimodelo</div>
+        <div class="pillar-desc">Selecciona automáticamente el mejor modelo (GPT-5, Claude Sonnet/Opus, Phi-4) según la complejidad de cada tarea.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTOS -->
+<section id="productos">
+  <div class="container">
+    <div class="section-label">Productos & Experiencias</div>
+    <h2 class="section-title">El ecosistema de productos</h2>
+    <p class="section-sub">Copilot se integra en todos los productos de Microsoft, ofreciendo una experiencia de IA unificada en la suite de productividad, desarrollo y plataforma.</p>
+    <div class="products-grid">
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e3f0ff">📝</div>
+          <div><div class="product-name">Copilot en Word</div><div class="product-tag">M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Redacta, resume, reescribe y transforma documentos con IA. Genera documentos completos desde un prompt o resúmenes de archivos largos.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e3f9e3">📊</div>
+          <div><div class="product-name">Copilot en Excel</div><div class="product-tag">M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Análisis de datos, generación de fórmulas complejas, creación de visualizaciones y obtención de insights de grandes conjuntos de datos.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#fff3e3">🎯</div>
+          <div><div class="product-name">Copilot en PowerPoint</div><div class="product-tag">M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Crea presentaciones completas desde un prompt, convierte documentos Word en slides, y diseña con sugerencias inteligentes.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#ffeaea">📧</div>
+          <div><div class="product-name">Copilot en Outlook</div><div class="product-tag">M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Redacta respuestas, resume hilos de correo, prioriza la bandeja de entrada y entiende el contexto completo de tus conversaciones.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e8e3ff">💬</div>
+          <div><div class="product-name">Copilot en Teams</div><div class="product-tag">M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Resúmenes de reuniones en tiempo real, transcripciones, seguimiento de acciones y Teams Mode para chats grupales con IA.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e3fff8">💻</div>
+          <div><div class="product-name">GitHub Copilot</div><div class="product-tag">Desarrollo</div></div>
+        </div>
+        <div class="product-desc">Autocompletado de código, generación de tests, revisión de PRs y chat de código en IDE. El asistente de desarrollo más usado del mundo.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#fff8e3">🌐</div>
+          <div><div class="product-name">Copilot en Edge</div><div class="product-tag">Browser</div></div>
+        </div>
+        <div class="product-desc">Navegador empresarial con IA integrada. Copilot Mode permite razonamiento multi-tab y flujos de trabajo de múltiples pasos.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#f0e3ff">🏢</div>
+          <div><div class="product-name">Copilot Studio</div><div class="product-tag">Plataforma</div></div>
+        </div>
+        <div class="product-desc">Plataforma low-code para construir, personalizar y desplegar agentes de IA. Integra con más de 1,400 sistemas vía MCP y conectores.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e3f0ff">🔒</div>
+          <div><div class="product-name">Security Copilot</div><div class="product-tag">Seguridad</div></div>
+        </div>
+        <div class="product-desc">Asistente de ciberseguridad integrado en planes E5. Analiza amenazas, investiga incidentes y genera reportes de seguridad.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#ffeaea">💰</div>
+          <div><div class="product-name">Copilot for Finance</div><div class="product-tag">Incluido en M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Automatiza flujos financieros, análisis de datos contables y reportes. Incluido en la licencia M365 Copilot desde oct. 2025.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#e3fff8">🤝</div>
+          <div><div class="product-name">Copilot for Sales</div><div class="product-tag">Incluido en M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Integra CRM (Salesforce, Dynamics 365) en el flujo de trabajo de ventas. Resúmenes de cuentas, seguimiento y automatización de pipeline.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-header">
+          <div class="product-icon" style="background:#fff8e3">🎧</div>
+          <div><div class="product-name">Copilot for Service</div><div class="product-tag">Incluido en M365 Copilot</div></div>
+        </div>
+        <div class="product-desc">Mejora la atención al cliente con respuestas generadas por IA, bases de conocimiento y automatización de tickets en Dynamics 365.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LICENCIAMIENTO -->
+<section id="licenciamiento">
+  <div class="container">
+    <div class="section-label">Licenciamiento</div>
+    <h2 class="section-title">Planes y licencias</h2>
+    <p class="section-sub">Microsoft ofrece diferentes niveles de acceso a Copilot según el tamaño y necesidades de la organización. Todos los tenants M365 reciben Copilot Chat sin costo adicional.</p>
+    <div class="plans">
+      <div class="plan-card">
+        <div class="plan-name">Copilot Chat</div>
+        <div class="plan-price">$0 <span>/usuario/mes</span></div>
+        <div class="plan-desc">Incluido en todos los tenants de Microsoft 365. Chat seguro con IA grounded en web con protección de datos empresarial.</div>
+        <ul class="plan-features">
+          <li>Chat IA grounded en web</li>
+          <li>Carga de archivos y análisis</li>
+          <li>Copilot Pages</li>
+          <li>Controles básicos de IT</li>
+          <li>Copilot en Word/Excel/OneNote (solo web)</li>
+        </ul>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-badge">⭐ Más popular</div>
+        <div class="plan-name">Microsoft 365 Copilot Business</div>
+        <div class="plan-price">$30 <span>/usuario/mes</span></div>
+        <div class="plan-desc">Para hasta 300 usuarios. Requiere plan M365 Business elegible. Copilot completo en todas las apps de Office.</div>
+        <ul class="plan-features">
+          <li>Copilot en Word, Excel, PowerPoint</li>
+          <li>Copilot en Outlook y Teams</li>
+          <li>Acceso a Microsoft Graph</li>
+          <li>Copilot for Sales, Service y Finance incluidos</li>
+          <li>Work IQ y Copilot Memory</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Microsoft 365 Copilot Enterprise</div>
+        <div class="plan-price">$30 <span>/usuario/mes</span></div>
+        <div class="plan-desc">Add-on sobre M365 E3 o E5. Sin límite de usuarios. Incluye verticales de Sales, Service y Finance desde oct. 2025.</div>
+        <ul class="plan-features">
+          <li>Todo lo de Business +</li>
+          <li>Integración completa con Graph API</li>
+          <li>Teams Mode y colaboración con agentes</li>
+          <li>Acceso prioritario a modelos GPT-5</li>
+          <li>Copilot Studio: créditos incluidos</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">GitHub Copilot</div>
+        <div class="plan-price">$19 <span>/usuario/mes</span></div>
+        <div class="plan-desc">Plan Business para equipos de desarrollo. Individual disponible en $10/mes.</div>
+        <ul class="plan-features">
+          <li>Autocompletado de código en IDE</li>
+          <li>Chat de código contextual</li>
+          <li>Revisión de PRs con IA</li>
+          <li>Generación de tests automáticos</li>
+          <li>Multi-model (GPT-5, Claude)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARACTERÍSTICAS -->
+<section id="caracteristicas">
+  <div class="container">
+    <div class="section-label">Capacidades</div>
+    <h2 class="section-title">Características clave</h2>
+    <p class="section-sub">Más de 400 funcionalidades lanzadas en el último año. Estas son las capacidades más relevantes para equipos empresariales en 2026.</p>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-ico">✍️</div>
+        <div><div class="feature-name">Generación de contenido</div><div class="feature-desc">Redacta documentos, emails, presentaciones y código desde instrucciones en lenguaje natural.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">📋</div>
+        <div><div class="feature-name">Resúmenes inteligentes</div><div class="feature-desc">Resume reuniones, hilos de correo, documentos extensos y conversaciones de Teams en segundos.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🔍</div>
+        <div><div class="feature-name">Búsqueda semántica</div><div class="feature-desc">Encuentra información en toda la organización: correos, SharePoint, Teams, OneDrive con contexto real.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">📊</div>
+        <div><div class="feature-name">Análisis de datos</div><div class="feature-desc">Interpreta hojas de cálculo, genera visualizaciones y obtiene insights de datos empresariales en Excel.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🤖</div>
+        <div><div class="feature-name">Cowork (Agentic)</div><div class="feature-desc">Delega tareas complejas de múltiples pasos que se ejecutan en minutos u horas con progreso visible.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🧠</div>
+        <div><div class="feature-name">Work IQ & Memory</div><div class="feature-desc">Copilot aprende tu estilo, hábitos y relaciones para anticipar necesidades y personalizar respuestas.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🎥</div>
+        <div><div class="feature-name">Creación multimedia</div><div class="feature-desc">Genera imágenes con DALL-E y videos cortos con Sora 2 para marketing y contenido social.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🔌</div>
+        <div><div class="feature-name">Extensibilidad MCP</div><div class="feature-desc">Conéctate a más de 1,400 sistemas externos mediante Model Context Protocol y Power Platform connectors.</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-ico">🛡️</div>
+        <div><div class="feature-name">Gobernanza integrada</div><div class="feature-desc">Microsoft Entra Agent ID, Defender y controles centralizados a través de Microsoft Agent 365.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTES -->
+<section id="agentes">
+  <div class="container">
+    <div class="section-label">Agentes</div>
+    <h2 class="section-title">El ecosistema de agentes</h2>
+    <p class="section-sub">Los agentes son la evolución de Copilot: de asistir con trabajo a ejecutarlo autónomamente. Microsoft estima 1.3 mil millones de agentes en uso para 2028.</p>
+    <div class="agents-grid">
+      <div class="agent-card">
+        <div class="agent-icon">🔬</div>
+        <div class="agent-type">Agente prediseñado</div>
+        <div class="agent-name">Researcher</div>
+        <div class="agent-desc">Realiza investigaciones profundas combinando datos web y organizacionales. Genera reportes completos con fuentes verificadas.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">📈</div>
+        <div class="agent-type">Agente prediseñado</div>
+        <div class="agent-name">Sales Development Agent</div>
+        <div class="agent-desc">Construye pipeline, nutre leads y personaliza outreach autónomamente. Se conecta con Salesforce y Dynamics 365.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🔄</div>
+        <div class="agent-type">Agente prediseñado</div>
+        <div class="agent-name">Workflows Agent</div>
+        <div class="agent-desc">Automatiza procesos repetitivos completos de extremo a extremo, activado por eventos o calendarios definidos.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🛠️</div>
+        <div class="agent-type">Plataforma</div>
+        <div class="agent-name">Copilot Studio</div>
+        <div class="agent-desc">Crea y despliega agentes personalizados con lenguaje natural. Soporta WhatsApp, SharePoint y canales personalizados.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🔗</div>
+        <div class="agent-type">Multi-agente</div>
+        <div class="agent-name">Sistemas Multi-Agent</div>
+        <div class="agent-desc">Orquesta agentes que colaboran entre sí via Agent-to-Agent (A2A), Microsoft Fabric y el M365 Agents SDK. GA desde abril 2026.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🖥️</div>
+        <div class="agent-type">Automatización</div>
+        <div class="agent-name">Computer Use Agents</div>
+        <div class="agent-desc">Controla interfaces de escritorio y web como un humano. Usa Claude Sonnet 4.5 para navegación y tareas complejas en pantalla.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🏗️</div>
+        <div class="agent-type">Constructores</div>
+        <div class="agent-name">Agent Builder (M365)</div>
+        <div class="agent-desc">Crea agentes ligeros directamente desde Copilot Chat en M365 con lenguaje natural. Exportable a Copilot Studio para mayor sofisticación.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🎛️</div>
+        <div class="agent-type">Gobernanza</div>
+        <div class="agent-name">Microsoft Agent 365</div>
+        <div class="agent-desc">Panel de control centralizado para gestionar, monitorear y asegurar todos los agentes del tenant con políticas y auditoría completa.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRÉDITOS -->
+<section id="creditos">
+  <div class="container">
+    <div class="section-label">Modelo de Créditos</div>
+    <h2 class="section-title">¿Cómo funcionan los Copilot Credits?</h2>
+    <p class="section-sub">Desde septiembre de 2025, los mensajes fueron reemplazados por <strong>Copilot Credits</strong> como la moneda común para el consumo de agentes en Copilot Studio.</p>
+    <div class="credits-layout">
+      <div>
+        <div class="credit-concept">
+          <h3>¿Qué son los Copilot Credits?</h3>
+          <p>Son la unidad de medida del tiempo y esfuerzo que un agente requiere para recuperar información, responder a prompts y ejecutar acciones. La cantidad descontada depende de la complejidad de la tarea.</p>
+        </div>
+        <div class="credit-concept">
+          <h3>¿Qué consume créditos?</h3>
+          <p>Las interacciones de usuarios con agentes, las acciones autónomas del agente, la ejecución de flujos de Power Automate, las llamadas a AI Tools y custom skills. Los usuarios con licencia M365 Copilot tienen créditos gratuitos para respuestas clásicas, generativas y Graph grounding.</p>
+        </div>
+        <div class="note-box">
+          💡 <strong>Nota importante:</strong> Los créditos no utilizados en el mes <strong>se pierden</strong> (no acumulan). La excepción es el plan de Pre-Compra Anual (CCPU), donde los créditos expiran al año.
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Opciones de adquisición</h3>
+        <div class="credit-tiers">
+          <div class="tier">
+            <div><div class="tier-label">Pay-as-you-go</div><div class="tier-sub">Azure subscription · Sin compromiso</div></div>
+            <div class="tier-price"><div class="tier-amount">$0.01</div><div class="tier-unit">por crédito</div></div>
+          </div>
+          <div class="tier">
+            <div><div class="tier-label">Capacity Pack (mensual)</div><div class="tier-sub">25,000 créditos · Nivel tenant</div></div>
+            <div class="tier-price"><div class="tier-amount">~$200</div><div class="tier-unit">por pack/mes</div></div>
+          </div>
+          <div class="tier">
+            <div><div class="tier-label">Pre-Compra Anual (CCPU)</div><div class="tier-sub">Mín. 300,000 créditos · Descuentos por volumen</div></div>
+            <div class="tier-price"><div class="tier-amount">$0.0033</div><div class="tier-unit">por crédito</div></div>
+          </div>
+          <div class="tier">
+            <div><div class="tier-label">Incluido con M365 Copilot</div><div class="tier-sub">Interacciones básicas en M365 apps</div></div>
+            <div class="tier-price"><div class="tier-amount">Gratis</div><div class="tier-unit">uso Zero-rated</div></div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Modelos de IA disponibles en agentes</h3>
+          <div class="credit-models">
+            <div class="credit-model"><div class="credit-model-icon">⚡</div><div class="credit-model-name">GPT-5 Auto</div><div class="credit-model-desc">Selección automática del mejor submodelo</div></div>
+            <div class="credit-model"><div class="credit-model-icon">💬</div><div class="credit-model-name">GPT-5 Chat</div><div class="credit-model-desc">Alta calidad, diálogo enriquecido</div></div>
+            <div class="credit-model"><div class="credit-model-icon">🔍</div><div class="credit-model-name">GPT-5 Reasoning</div><div class="credit-model-desc">Razonamiento complejo y análisis</div></div>
+            <div class="credit-model"><div class="credit-model-icon">🌊</div><div class="credit-model-name">Claude Sonnet / Opus</div><div class="credit-model-desc">Anthropic models, GA globalmente</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Preguntas frecuentes</h2>
+    <p class="section-sub">Las dudas más comunes sobre el ecosistema de Microsoft Copilot.</p>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Cuál es la diferencia entre Copilot Chat y Microsoft 365 Copilot? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Copilot Chat está incluido gratuitamente en todos los tenants de Microsoft 365 y ofrece chat de IA grounded en web con protección de datos básica. Microsoft 365 Copilot (de pago, $30/usuario/mes) es el que activa las capacidades dentro de las apps de Office (Word, Excel, PowerPoint, Outlook, Teams), acceso completo a Microsoft Graph y funcionalidades avanzadas de automatización.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Necesito una licencia de Azure para usar agentes? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Sí, si eliges la modalidad Pay-as-you-go necesitas una suscripción de Azure para conectar el billing. Con los Capacity Packs (prepago mensual) no necesitas Azure directamente. Los usuarios con licencia M365 Copilot pueden usar agentes básicos en entornos M365 sin costo adicional de créditos.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Qué son los Copilot Credits y cuánto cuestan? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Los Copilot Credits son la moneda de consumo de Copilot Studio, reemplazando a los "mensajes" desde septiembre 2025. Miden el tiempo y esfuerzo del agente. Se pueden comprar via Pay-as-you-go (~$0.01/crédito), en packs de 25,000 créditos/mes, o mediante el plan de Pre-Compra Anual con descuentos por volumen (mínimo 300,000 créditos al año).</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Están incluidos Copilot for Sales, Service y Finance en el precio base? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Sí, desde octubre de 2025 Microsoft incluyó Copilot for Sales, Copilot for Service y Copilot for Finance dentro de la licencia Microsoft 365 Copilot ($30/usuario/mes) sin costo adicional. Anteriormente cada vertical costaba $20/usuario/mes extra.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Puedo construir agentes sin saber programar? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Sí. El Agent Builder integrado en Microsoft 365 Copilot Chat permite crear agentes usando lenguaje natural. Para más sofisticación, Copilot Studio ofrece una interfaz low-code. Los desarrolladores pueden usar el Microsoft 365 Agents SDK, la extensión de VS Code para Copilot Studio, o integrar vía API y MCP.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Qué es el plan E7 y Microsoft Frontier? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Microsoft 365 E7 es la suite empresarial de nueva generación que incluye capacidades avanzadas de IA y Copilot. El programa Frontier es un programa de acceso anticipado a las funcionalidades más nuevas de Copilot, como Cowork (agentic long-running tasks), Sales Development Agent, y multi-tab reasoning en Edge. Las organizaciones deben aplicar para unirse.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Información actualizada a <strong>Abril 2026</strong> · Basada en documentación oficial de Microsoft · Este sitio es de carácter informativo y no está afiliado a Microsoft Corporation.</p>
+</footer>
+
+<script>
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
